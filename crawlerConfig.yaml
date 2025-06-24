@@ -1,0 +1,48 @@
+server:
+  mode: api # api / cli 
+  logging:
+    level: WARNING #     DEBUG    INFO    WARNING    ERROR    CRITICAL
+  listen: 8888
+  docker: True # if True, some additional parameters are used in webdriver startup
+
+webdriver:   # selenium parameters
+  mode: remote # remote , local. 'remote' means we will use an external Selenium Hub 
+  remoteHost: http://selenium-hub:4444/wd/hub
+  basePort: 6000
+  getTimeout: 120
+  loadTimeout: 120
+  implicitWait: 120
+  pageLoadWait: 5
+  maxLength: 30000000  
+  sleep: 0.5  # used when there is a meta refresh on the page to give time to reload the page
+  strategy: normal
+  logLevel: DEBUG    #  CRITICAL, ERROR, WARNING, INFO, DEBUG, and NOTSET
+  logPath: /tmp/log.selenium
+  headless: True
+  # driverDirectory: /opt/google/chrome-linux64-120.0.6099.109  # no more needed, chrome must be found in path
+  # threads: 20  #  number of chrome tasks to be activated, starting from basePort
+
+
+storeData:
+  httpStream: False 
+  htmlSource: False
+  screenShot: onFailure    # always, onFailure, onSelenium
+
+extractData: # not really used, only for standalone crawlers
+  tags: [Amministrazione Trasparente, Società Trasparente]
+  matchMethod: tokenSetRatio    # exactCaseInsensitive, simpleRatio, partialRatio, tokenSortRatio, tokenSetRatio
+  matchScore: 0.85
+  searchAltTag: True
+
+crawler:
+  strategies: [httpStream, htmlSource, walkDomTree]
+  width: 2000
+  height: 5000
+
+objectStore:
+  type: minio
+  host: YOURMINIOHOSTt:YOURMINIOPORT
+  accessKey: TZLzxxxxx
+  secretKey: inKhxxxx
+
+verbose: False

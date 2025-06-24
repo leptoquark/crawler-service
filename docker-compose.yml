@@ -1,0 +1,76 @@
+services:
+  crawler:
+    build: build/
+    #image: crawler
+    container_name: crawler
+    ports:
+      - 8080:8888    
+    volumes:
+      - ./crawlerConfig.yaml:/opt/app/crawlerConfig.yaml
+    restart: unless-stopped
+    links:
+      - selenium-hub:selenium-hub
+    depends_on:
+      selenium-hub:
+        condition: service_healthy
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "100m"
+        max-file: "3"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.crawler.entrypoints=websecure"
+      - "traefik.http.routers.crawler.rule=Host(`monitorai.ba.cnr.it`) && PathPrefix(`/crawler`)"
+      - "traefik.http.middlewares.strip-crawler.stripprefix.prefixes=/crawler"
+      - "traefik.http.routers.crawler.middlewares=strip-crawler@docker"
+      - "traefik.http.services.crawler.loadbalancer.server.port=8888"
+      - "traefik.http.routers.crawler.tls.certresolver=myresolver"
+
+  chrome:
+    image: selenium/node-chrome
+    container_name: chrome
+    ports:
+      - "5900"
+    shm_size: 8gb
+    links:
+      - selenium-hub:selenium-hub
+    restart: unless-stopped
+    depends_on:
+      - selenium-hub
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"        
+    environment:
+      - SE_EVENT_BUS_HOST=selenium-hub
+      - SE_EVENT_BUS_PUBLISH_PORT=4442
+      - SE_EVENT_BUS_SUBSCRIBE_PORT=4443
+      - SE_NODE_OVERRIDE_MAX_SESSIONS=true
+      - SE_ENABLE_BROWSER_LEFTOVERS_CLEANUP=true  
+      - SE_NODE_MAX_SESSIONS=50
+      - SE_NODE_SESSION_TIMEOUT=30
+      - JAVA_OPTS=-XX:ActiveProcessorCount=100 -Xmx4g
+
+  selenium-hub:
+    image: selenium/hub:latest
+    container_name: selenium-hub
+    ports:
+      - "4444"
+    environment:
+      GRID_MAX_SESSION: 50
+      GRID_BROWSER_TIMEOUT: 30000
+      GRID_TIMEOUT: 30000
+      OTEL_SDK_DISABLED: true      
+    healthcheck:
+      test: ["CMD", "wget", "--spider", "http://localhost:4444/wd/hub/status"]  
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    restart: unless-stopped
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"

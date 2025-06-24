@@ -1,0 +1,15 @@
+fastapi==0.104.1
+selenium==4.12.0
+bs4==0.0.1
+validators==0.22.0
+requests==2.31.0
+minio==7.2.0
+thefuzz==0.20.0
+PyYAML
+uvicorn==0.24.0.post1
+validators==0.22.0
+argparse
+pyOpenSSL==21.0.0
+urllib3==1.26.5
+pydantic
+pydantic_core==2.24.0
