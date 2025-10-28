@@ -1,5 +1,9 @@
 ##
 #
+#  release notes 3.1.0:
+#  - added user agent to chrome session
+#  - driver quit not always called used try/finally
+#
 #  release notes 3.0.1:
 #  - fixed bug in timedelta handling
 #
@@ -355,6 +359,7 @@ def save_screenshot():
 
 ####################################################
 def get_page(url, method, saveObject, saveScreenshot, runningConfig):
+    localDriver = None
     try:
         jsonResult = {
             'htmlPage': '',
@@ -401,6 +406,7 @@ def get_page(url, method, saveObject, saveScreenshot, runningConfig):
                     jsonResult['requestedUrl'] = "http://" + jsonResult['requestedUrl']
 
                 localDriver = driver_set_options(runningConfig)
+                print("HTMLSource requested URL: ", jsonResult['requestedUrl'])
                 localDriver.get(jsonResult['requestedUrl'])
                 time.sleep(runningConfig.startupParams['webdriver']['pageLoadWait'])
                 # looking for http-equiv="refresh" and waiting                
@@ -450,7 +456,6 @@ def get_page(url, method, saveObject, saveScreenshot, runningConfig):
             if method == 'htmlSource':
                 close_driver(localDriver)        
             return jsonResult
-
     except Exception as e:
         exception_type, exception_object, exception_traceback = sys.exc_info()
         filename = exception_traceback.tb_frame.f_code.co_filename
@@ -463,12 +468,15 @@ def get_page(url, method, saveObject, saveScreenshot, runningConfig):
             str(exception_type), filename, str(line_number), type(e).__name__, str(e))
         jsonResult['result'] = C.ERR_CONNECTERROR_URL
         return jsonResult
+    finally:
+        close_driver(localDriver)
     return jsonResult
 ####################################################
 
 
 ####################################################
 def process_url(url, runningConfig):
+    localDriver = None
     try:
 
         jsonResult = {
@@ -670,7 +678,6 @@ def process_url(url, runningConfig):
         jsonResult['processingTime'] = datetime.now() - \
             jsonResult['processingTime']
         return jsonResult
-
     except Exception as e:
         exception_type, exception_object, exception_traceback = sys.exc_info()
         filename = exception_traceback.tb_frame.f_code.co_filename
@@ -689,6 +696,8 @@ def process_url(url, runningConfig):
         jsonResult['processingTime'] = datetime.now() - \
             jsonResult['processingTime']
         return jsonResult
+    finally:
+        close_driver(localDriver)
 ####################################################
 
 ####################################################
@@ -730,7 +739,6 @@ def driver_set_options(runningConfig):
         options = Options()
 
         if (runningConfig.startupParams['server']['docker']):
-            print("Running in docker mode width timemout ", runningConfig.startupParams['webdriver']['loadTimeout'])
             options.add_argument('--no-sandbox')
             options.add_argument('--ignore-certificate-errors')
             options.add_argument('--disable-dev-shm-usage')
@@ -741,6 +749,12 @@ def driver_set_options(runningConfig):
             print("Running in terminal mode")
 
         options.accept_insecure_certs = True
+        options.add_argument("--disable-blink-features=AutomationControlled")
+        options.add_experimental_option("excludeSwitches", ["enable-automation"])
+        options.add_experimental_option("useAutomationExtension", False)
+        options.add_argument("--no-sandbox")
+        options.add_argument("--disable-infobars")
+        options.add_argument("user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36")
 
         prefs = C.CHROMEHEADERS
 
@@ -766,6 +780,7 @@ def driver_set_options(runningConfig):
             runningConfig.startupParams['webdriver']['loadTimeout'])
         driver.implicitly_wait(
             runningConfig.startupParams['webdriver']['implicitWait'])
+
     except Exception as e:
         exception_type, exception_object, exception_traceback = sys.exc_info()
         filename = exception_traceback.tb_frame.f_code.co_filename
@@ -783,8 +798,10 @@ def driver_set_options(runningConfig):
 ####################################################
 def close_driver(driver):
     if driver is not None:
-        driver.close()
-        driver.quit()
+        try:
+            driver.quit()
+        except Exception:
+            pass
     return C.RES_OK
 ####################################################
 
@@ -837,5 +854,3 @@ def my_pprint(var):
     pprint(obj_vars)
     return C.RES_OK
 ####################################################
-
-
