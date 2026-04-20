@@ -740,7 +740,7 @@ def driver_set_options(runningConfig):
 
         if (runningConfig.startupParams['server']['docker']):
             options.add_argument('--no-sandbox')
-            options.add_argument('--ignore-certificate-errors')
+            # options.add_argument('--ignore-certificate-errors')
             options.add_argument('--disable-dev-shm-usage')
             options.add_argument('--disable-extensions')
             options.add_argument('--disable-gpu')
@@ -748,13 +748,13 @@ def driver_set_options(runningConfig):
         else:
             print("Running in terminal mode")
 
-        options.accept_insecure_certs = True
+        # options.accept_insecure_certs = True
         options.add_argument("--disable-blink-features=AutomationControlled")
         options.add_experimental_option("excludeSwitches", ["enable-automation"])
         options.add_experimental_option("useAutomationExtension", False)
         options.add_argument("--no-sandbox")
         options.add_argument("--disable-infobars")
-        options.add_argument("user-agent=Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36")
+        options.add_argument("user-agent=" + runningConfig.startupParams['webdriver']['userAgent'])
 
         prefs = C.CHROMEHEADERS
 

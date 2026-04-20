@@ -1,5 +1,5 @@
 server:
-  mode: api # api / cli 
+  mode: docker # api / cli 
   logging:
     level: WARNING #     DEBUG    INFO    WARNING    ERROR    CRITICAL
   listen: 8888
@@ -19,6 +19,7 @@ webdriver:   # selenium parameters
   logLevel: DEBUG    #  CRITICAL, ERROR, WARNING, INFO, DEBUG, and NOTSET
   logPath: /tmp/log.selenium
   headless: True
+  userAgent: Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36
   # driverDirectory: /opt/google/chrome-linux64-120.0.6099.109  # no more needed, chrome must be found in path
   # threads: 20  #  number of chrome tasks to be activated, starting from basePort
 
