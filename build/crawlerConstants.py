@@ -20,7 +20,8 @@ ERR_BS_EXTRACT_IMG=414
 
 REQUESTS_TIMEOUT = 3
 
-LIB_VERSION = '3.0.1'
+LIB_VERSION = '3.2.4'
 
-HEADERS = {"Accept-Language": "it", "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36.X"}
-CHROMEHEADERS = {"general.useragent.override": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/119.0.0.0 Safari/537.36.X", 'intl.accept_languages': 'it'}
+DEFAULT_USER_AGENT = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/148.0.7778.178 Safari/537.36"
+HEADERS = {"Accept-Language": "it", "User-Agent": DEFAULT_USER_AGENT}
+CHROMEHEADERS = {"general.useragent.override": DEFAULT_USER_AGENT, 'intl.accept_languages': 'it'}
